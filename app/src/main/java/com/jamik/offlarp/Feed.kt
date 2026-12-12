@@ -20,7 +20,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
@@ -153,8 +154,8 @@ fun Feed(videos: List<Video>, store: Store, speed: Float, onSpeed: (Float) -> Un
                                 RoundedCornerShape(50)
                             )
                             .pointerInput(Unit) {
-                                androidx.compose.foundation.gestures.awaitEachGesture {
-                                    val down = androidx.compose.foundation.gestures.awaitFirstDown(requireUnconsumed = false)
+                                awaitEachGesture {
+                                    val down = awaitFirstDown(requireUnconsumed = false)
                                     val startY = down.position.y
                                     var totalDy = 0f
                                     var longMode = false
@@ -163,7 +164,7 @@ fun Feed(videos: List<Video>, store: Store, speed: Float, onSpeed: (Float) -> Un
 
                                     while (true) {
                                         val event = awaitPointerEvent()
-                                        val change = event.changes.firstOrNull { it.id == down.id } ?: event.changes.firstOrNull()
+                                        val change = event.changes.firstOrNull { c -> c.id == down.id } ?: event.changes.firstOrNull()
                                         if (change == null || !change.pressed) {
                                             if (longMode) {
                                                 currentOnSpeed(activeSpeed)
