@@ -1,0 +1,69 @@
+<vector xmlns:aapt="http://schemas.android.com/aapt"
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Воздушный полупрозрачный шлейф (задняя лента) -->
+    <path android:pathData="M26,64 C32,38 56,28 76,36 C84,39 84,50 75,54 C58,61 44,76 31,74 C25,73 24,69 26,64 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="25"
+                android:startY="72"
+                android:endX="82"
+                android:endY="34">
+                <item android:offset="0.0" android:color="#40FF3352" />
+                <item android:offset="0.5" android:color="#80FF4D6A" />
+                <item android:offset="1.0" android:color="#26FFFFFF" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Основная воздушная волна-капля (органика, без стрелок и Play) -->
+    <path android:pathData="M31,48 C37,33 58,28 72,39 C82,47 79,65 65,72 C51,79 34,72 30,59 C29,55 29,51 31,48 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="30"
+                android:startY="72"
+                android:endX="76"
+                android:endY="34">
+                <item android:offset="0.0" android:color="#FFB80C24" />
+                <item android:offset="0.55" android:color="#FFFF2A4B" />
+                <item android:offset="1.0" android:color="#FFFF8FA0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Стеклянный воздушный блик (верхний лепесток) -->
+    <path android:pathData="M36,47 C42,36 58,34 68,42 C72,45 71,51 66,53 C56,56 45,56 38,52 C35,50 35,48 36,47 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="52"
+                android:startY="35"
+                android:endX="52"
+                android:endY="55">
+                <item android:offset="0.0" android:color="#99FFFFFF" />
+                <item android:offset="1.0" android:color="#0DFFFFFF" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Лёгкая парящая капля-акцент сверху справа -->
+    <path android:pathData="M73,30 m-3.5,0 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="70"
+                android:startY="27"
+                android:endX="76"
+                android:endY="33">
+                <item android:offset="0.0" android:color="#FFFFFFFF" />
+                <item android:offset="1.0" android:color="#80FF8FA0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>
