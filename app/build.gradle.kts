@@ -2,6 +2,7 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
+    id("org.jetbrains.kotlin.plugin.serialization") version "2.0.21"
 }
 
 android {
@@ -12,8 +13,8 @@ android {
         applicationId = "com.jamik.offlarp"
         minSdk = 28
         targetSdk = 35
-        versionCode = 4
-        versionName = "0.2"
+        versionCode = 5
+        versionName = "0.3"
     }
     buildFeatures { compose = true }
     compileOptions {
@@ -33,4 +34,5 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
     implementation("androidx.media3:media3-exoplayer:1.5.1")
     implementation("androidx.media3:media3-ui:1.5.1")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
 }

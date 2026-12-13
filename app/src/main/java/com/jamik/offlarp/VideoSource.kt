@@ -53,6 +53,14 @@ class VideoSource(private val context: Context) {
             .apply()
     }
 
+    fun resetToGalleryScan() {
+        prefs.edit()
+            .remove("folder")
+            .remove("files")
+            .putBoolean("use_gallery", true)
+            .apply()
+    }
+
     fun enableGalleryScan() {
         prefs.edit()
             .remove("folder")

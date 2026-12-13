@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -75,6 +76,9 @@ private val thumbCache = LruCache<String, ThumbMeta>(100)
 @Composable
 fun Library(
     videos: List<Video>,
+    savedScrollIndex: Int,
+    savedScrollOffset: Int,
+    onSaveScroll: (Int, Int) -> Unit,
     onOpen: (Video) -> Unit,
     onHide: (Video) -> Unit,
     onDelete: (Video) -> Unit,
@@ -184,7 +188,17 @@ fun Library(
                 }
             }
         } else {
+            val gridState = rememberLazyGridState(
+                initialFirstVisibleItemIndex = savedScrollIndex,
+                initialFirstVisibleItemScrollOffset = savedScrollOffset
+            )
+            androidx.compose.runtime.DisposableEffect(gridState) {
+                onDispose {
+                    onSaveScroll(gridState.firstVisibleItemIndex, gridState.firstVisibleItemScrollOffset)
+                }
+            }
             LazyVerticalGrid(
+                state = gridState,
                 columns = GridCells.Fixed(3),
                 modifier = Modifier.weight(1f),
                 contentPadding = PaddingValues(bottom = 14.dp),

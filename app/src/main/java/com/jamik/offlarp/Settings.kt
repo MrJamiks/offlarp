@@ -24,17 +24,26 @@ import androidx.compose.material.icons.rounded.AccessTime
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.HourglassBottom
+import androidx.compose.material.icons.rounded.Send
 import androidx.compose.material.icons.rounded.Sort
+import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,7 +54,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val orders = listOf("По дате", "По имени", "Случайно", "Непросмотренные")
+private val orders = listOf("По дате", "По имени", "Рандом (без повторов)", "Непросмотренные")
 
 @Composable
 fun Settings(
@@ -55,10 +64,20 @@ fun Settings(
     limit: Int, onLimit: (Int) -> Unit,
     videosToday: Int, secondsToday: Int,
     hiddenCount: Int, onRestore: () -> Unit,
-    onPickFolder: () -> Unit
+    onPickFolder: () -> Unit,
+    useTelegramBot: Boolean,
+    botInput: String,
+    botChatFilter: String,
+    botStatus: String?,
+    onSaveBot: (enabled: Boolean, tokenOrLink: String, chatFilter: String) -> Unit,
+    onSyncBot: () -> Unit
 ) {
     val cardBg = if (dark) Color(0xFF141418) else Color(0xFFF4F4F8)
     val borderCol = if (dark) Color.White.copy(alpha = 0.08f) else Color.Black.copy(alpha = 0.08f)
+
+    var linkDraft by remember(botInput) { mutableStateOf(botInput) }
+    var chatDraft by remember(botChatFilter) { mutableStateOf(botChatFilter) }
+    var enabledDraft by remember(useTelegramBot) { mutableStateOf(useTelegramBot) }
 
     Column(
         modifier = Modifier
@@ -68,7 +87,6 @@ fun Settings(
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // Фирменная шапка Offlarp by Jamiks
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -101,14 +119,13 @@ fun Settings(
                     color = MaterialTheme.colorScheme.onBackground
                 )
                 Text(
-                    text = "By Jamiks • Офлайн-лента до 3 мин • v0.2",
+                    text = "By Jamiks • Офлайн-лента до 3 мин • v0.3",
                     fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.55f)
                 )
             }
         }
 
-        // Дашборд статистики за сегодня
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -139,7 +156,109 @@ fun Settings(
             }
         }
 
-        // Карточка основных настроек
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(22.dp))
+                .background(cardBg)
+                .border(1.dp, borderCol, RoundedCornerShape(22.dp))
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconBadge(Icons.Rounded.Send)
+                    Spacer(Modifier.width(12.dp))
+                    Column {
+                        Text("Telegram-бот", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                        Text(
+                            "Забирать видео (0–3 мин) из бота",
+                            fontSize = 12.sp,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f)
+                        )
+                    }
+                }
+                Switch(
+                    checked = enabledDraft,
+                    onCheckedChange = { checked ->
+                        enabledDraft = checked
+                        onSaveBot(checked, linkDraft, chatDraft)
+                    },
+                    colors = SwitchDefaults.colors(checkedTrackColor = Red)
+                )
+            }
+
+            OutlinedTextField(
+                value = linkDraft,
+                onValueChange = { linkDraft = it },
+                label = { Text("Ссылка или токен бота") },
+                placeholder = { Text("123456:ABC... или ссылка на бота") },
+                singleLine = true,
+                shape = RoundedCornerShape(14.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    unfocusedBorderColor = borderCol,
+                    focusedBorderColor = Red
+                ),
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            OutlinedTextField(
+                value = chatDraft,
+                onValueChange = { chatDraft = it },
+                label = { Text("ID или @username чата (необязательно)") },
+                placeholder = { Text("Например: -1001234567890 или @my_chat") },
+                singleLine = true,
+                shape = RoundedCornerShape(14.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    unfocusedBorderColor = borderCol,
+                    focusedBorderColor = Red
+                ),
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                OutlinedButton(
+                    onClick = {
+                        enabledDraft = true
+                        onSaveBot(true, linkDraft, chatDraft)
+                    },
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("Сохранить", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                }
+                Button(
+                    onClick = {
+                        enabledDraft = true
+                        onSaveBot(true, linkDraft, chatDraft)
+                        onSyncBot()
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = Red),
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Icon(Icons.Rounded.Sync, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("Забрать видео", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                }
+            }
+
+            if (!botStatus.isNullOrBlank()) {
+                Text(
+                    text = botStatus,
+                    fontSize = 12.sp,
+                    color = if (botStatus.startsWith("Ошибка")) Color(0xFFFF5A6E) else Color(0xFF6EE7B7)
+                )
+            }
+        }
+
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -189,7 +308,7 @@ fun Settings(
             SettingRow(
                 icon = Icons.Rounded.Sort,
                 title = "Порядок ленты",
-                subtitle = "Сортировка видео при запуске",
+                subtitle = "Сортировка или рандом без повторов",
                 value = orders[order.coerceIn(0, 3)],
                 onClick = { onOrder((order + 1) % orders.size) }
             )
@@ -217,7 +336,6 @@ fun Settings(
             )
         }
 
-        // Блок скрытых видео
         if (hiddenCount > 0) {
             OutlinedButton(
                 onClick = onRestore,
@@ -233,7 +351,6 @@ fun Settings(
             }
         }
 
-        // Подпись автора внизу
         Box(
             modifier = Modifier
                 .fillMaxWidth()

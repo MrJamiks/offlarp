@@ -3,7 +3,6 @@ package com.jamik.offlarp
 import android.content.Context
 import java.time.LocalDate
 
-/** Настройки, статистика и место, где остановился. */
 class Store(context: Context) {
     private val p = context.getSharedPreferences("store", Context.MODE_PRIVATE)
 
@@ -25,6 +24,16 @@ class Store(context: Context) {
     var lastPosition: Long
         get() = p.getLong("lastPosition", 0L)
         set(v) = p.edit().putLong("lastPosition", v).apply()
+
+    var botTokenOrLink: String
+        get() = p.getString("botTokenOrLink", "").orEmpty()
+        set(v) = p.edit().putString("botTokenOrLink", v.trim()).apply()
+    var botChatFilter: String
+        get() = p.getString("botChatFilter", "").orEmpty()
+        set(v) = p.edit().putString("botChatFilter", v.trim()).apply()
+    var useTelegramBot: Boolean
+        get() = p.getBoolean("useTelegramBot", false)
+        set(v) = p.edit().putBoolean("useTelegramBot", v).apply()
 
     var hidden: Set<String>
         get() = p.getStringSet("hidden", emptySet()).orEmpty().toSet()
